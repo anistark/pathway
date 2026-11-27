@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pathway</title>
+<meta name="description" content="Walk a sphere through an endless lattice of tetrahedra. Every step is saved, so you can rewind, replay and fork.">
+<meta name="theme-color" content="#0a0e19">
+<link rel="icon" href="assets/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-steps" viewBox="0 0 16 16"><path d="M1.5 13.5H5V10h3.5V6.5H12V3h2.5"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 16 16"><path d="M4 5v6M12 6.5c0 3.5-8 1-8 4.5"/><circle cx="4" cy="3.2" r="1.7"/><circle cx="4" cy="12.8" r="1.7"/><circle cx="12" cy="4.7" r="1.7"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.2 8S3.8 3.5 8 3.5 14.8 8 14.8 8 12.2 12.5 8 12.5 1.2 8 1.2 8z"/><circle cx="8" cy="8" r="2"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.3"/><ellipse cx="8" cy="8" rx="6.8" ry="2.9" transform="rotate(-24 8 8)"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2.5 4.5h11M6.3 4.5V2.8h3.4v1.7M4.2 4.5l.6 8.7h6.4l.6-8.7M6.8 7v3.8M9.2 7v3.8"/></symbol>
+  <symbol id="i-back" viewBox="0 0 16 16"><path d="M12 2v12L3 8z"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 16 16"><path d="M4 2v12l9-6z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M1.5 2v12L8 9.2V14l7-6-7-6v4.8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></symbol>
+</svg>
+<canvas id="space" aria-label="A lattice of tetrahedra. Tap one of the three lit faces, or use the arrow keys, to move the sphere through it."></canvas>
+<div class="vignette"></div>
+<div class="hud">
+  <div class="top">
+    <div>
+      <div class="brand"><svg class="logo" viewBox="0 0 240 240" role="img" aria-label="Pathway logo" fill="currentColor" stroke="currentColor" stroke-width="16" stroke-linejoin="round"><path d="M120.0 40.0 L152.1 95.5 L120.0 114.1 L87.9 95.5 Z"/><g opacity="0.62"><path d="M37.9 182.3 L69.9 126.7 L102.0 145.2 L102.0 182.3 Z"/></g><g opacity="0.34"><path d="M202.1 182.3 L138.0 182.3 L138.0 145.2 L170.1 126.7 Z"/></g></svg><h1>Pathway</h1></div>
+      <p class="stats">
+        <span class="stat" title="Step along this path"><svg class="ic" aria-hidden="true"><use href="#i-steps"/></svg><span><b id="s-step">0000</b>/<span id="s-len">0000</span></span></span>
+        <span class="stat" title="Path"><svg class="ic" aria-hidden="true"><use href="#i-branch"/></svg><span id="s-path">1/1</span></span>
+        <span class="coord" id="s-coord" title="Cell coordinates">[+2,+1,+0]</span>
+      </p>
+    </div>
+    <button id="view" class="switch" type="button" role="switch" aria-checked="true" aria-label="First-person view" title="Switch between first and third person">
+      <svg class="ic i-first" aria-hidden="true"><use href="#i-eye"/></svg>
+      <svg class="ic i-third" aria-hidden="true"><use href="#i-orbit"/></svg>
+    </button>
+  </div>
+
+  <div class="panel" id="panel" hidden>
+    <div class="time">
+      <button class="icon" id="back" type="button" aria-label="Step back" title="Step back"><svg class="ic solid" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <input type="range" id="scrub" min="0" max="0" value="0" step="1" aria-label="Position along this path">
+      <button class="icon" id="fwd" type="button" aria-label="Step forward" title="Step forward"><svg class="ic solid" aria-hidden="true"><use href="#i-fwd"/></svg></button>
+      <button class="icon" id="play" type="button" aria-label="Replay this path" title="Replay this path"><svg class="ic solid" aria-hidden="true"><use id="play-icon" href="#i-play"/></svg></button>
+    </div>
+    <ul id="path-list"></ul>
+    <footer>
+      <p class="note" id="store"></p>
+      <button class="icon danger" id="clear" type="button" aria-label="Delete all paths" title="Delete all paths"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+    </footer>
+  </div>
+
+  <div class="bottom">
+    <button class="icon" id="paths" type="button" aria-label="Saved paths" title="Saved paths" aria-expanded="false" aria-controls="panel"><svg class="ic" aria-hidden="true"><use href="#i-branch"/></svg></button>
+    <p class="hint" id="hint">
+      <span class="touch">Tap a green face to pass through it. Drag to look around.</span>
+      <span class="keys">Click a green face to pass through it. Drag to look around. Arrows steer, Z and X step through time, V switches view.</span>
+    </p>
+    <span class="spacer" aria-hidden="true"></span>
+  </div>
+</div>
+
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
